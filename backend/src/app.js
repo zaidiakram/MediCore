@@ -11,6 +11,7 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createPatientsRouter } from './modules/patients/patients.routes.js';
 import { createStaffRouter } from './modules/staff/staff.routes.js';
 import { createAppointmentsRouter } from './modules/appointments/appointments.routes.js';
+import { createCareRouter } from './modules/care/care.routes.js';
 
 // db is passed in, so tests can use a fake or a real database.
 export function createApp({ db }) {
@@ -41,7 +42,8 @@ export function createApp({ db }) {
   app.use('/api/v1/auth', createAuthRouter());
   app.use('/api/v1/patients', createPatientsRouter());
   app.use('/api/v1/appointments', createAppointmentsRouter());
-  app.use('/api/v1', createStaffRouter());   // /departments, /doctors, /doctors/:id/availability
+  app.use('/api/v1', createStaffRouter());
+  app.use('/api/v1', createCareRouter());     // check-in, encounters, diagnoses, prescriptions   // /departments, /doctors, /doctors/:id/availability
 
   app.use(notFound);
   app.use(errorHandler);

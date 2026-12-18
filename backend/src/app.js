@@ -9,6 +9,8 @@ import { requestId } from './middleware/requestId.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createPatientsRouter } from './modules/patients/patients.routes.js';
+import { createStaffRouter } from './modules/staff/staff.routes.js';
+import { createAppointmentsRouter } from './modules/appointments/appointments.routes.js';
 
 // db is passed in, so tests can use a fake or a real database.
 export function createApp({ db }) {
@@ -38,6 +40,8 @@ export function createApp({ db }) {
   app.get('/api/v1', (req, res) => res.json({ data: { name: 'MediCore API', version: 'v1' } }));
   app.use('/api/v1/auth', createAuthRouter());
   app.use('/api/v1/patients', createPatientsRouter());
+  app.use('/api/v1/appointments', createAppointmentsRouter());
+  app.use('/api/v1', createStaffRouter());   // /departments, /doctors, /doctors/:id/availability
 
   app.use(notFound);
   app.use(errorHandler);

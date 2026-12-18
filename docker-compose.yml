@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "127.0.0.1:5434:5432"   # PC port 5433 -> container port 5432, only this computer
+      - "127.0.0.1:5434:5432"   
     volumes:
       - pgdata17:/var/lib/postgresql/data
     healthcheck:

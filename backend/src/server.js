@@ -1,7 +1,10 @@
-import { createApp } from './app.js';
-import { config } from './config/env.js';
+import { config, assertConfig } from './config/env.js';
 import { logger } from './config/logger.js';
-import { pool } from './config/db.js';
+
+assertConfig(); // stop early if secrets are missing or weak
+
+const { pool } = await import('./config/db.js');
+const { createApp } = await import('./app.js');
 
 const app = createApp({ db: pool });
 
@@ -9,7 +12,6 @@ const server = app.listen(config.port, () => {
   logger.info(`MediCore API running on http://localhost:${config.port}`);
 });
 
-// Graceful shutdown: finish open requests, close DB, then exit.
 function shutdown(signal) {
   logger.info({ signal }, 'Shutting down');
   server.close(async () => {
@@ -17,7 +19,7 @@ function shutdown(signal) {
     logger.info('Shutdown complete');
     process.exit(0);
   });
-  setTimeout(() => process.exit(1), 10000).unref(); // force exit after 10s
+  setTimeout(() => process.exit(1), 10000).unref();
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));

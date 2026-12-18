@@ -1,15 +1,19 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import pinoHttp from 'pino-http';
 import { config } from './config/env.js';
 import { logger } from './config/logger.js';
 import { requestId } from './middleware/requestId.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createPatientsRouter } from './modules/patients/patients.routes.js';
 
-// db is passed in, so tests can use a fake database.
+// db is passed in, so tests can use a fake or a real database.
 export function createApp({ db }) {
   const app = express();
+  app.locals.db = db;
 
   app.disable('x-powered-by');
   app.use(helmet());
@@ -17,13 +21,10 @@ export function createApp({ db }) {
   app.use(requestId);
   app.use(pinoHttp({ logger, genReqId: (req) => req.id }));
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
-  // Liveness: is the process running?
-  app.get('/health', (req, res) => {
-    res.json({ status: 'ok' });
-  });
+  app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-  // Readiness: can we serve traffic? (database reachable)
   app.get('/ready', async (req, res) => {
     try {
       await db.query('SELECT 1');
@@ -34,10 +35,9 @@ export function createApp({ db }) {
     }
   });
 
-  // API v1 (modules are added here in the next steps)
-  app.get('/api/v1', (req, res) => {
-    res.json({ data: { name: 'MediCore API', version: 'v1' } });
-  });
+  app.get('/api/v1', (req, res) => res.json({ data: { name: 'MediCore API', version: 'v1' } }));
+  app.use('/api/v1/auth', createAuthRouter());
+  app.use('/api/v1/patients', createPatientsRouter());
 
   app.use(notFound);
   app.use(errorHandler);

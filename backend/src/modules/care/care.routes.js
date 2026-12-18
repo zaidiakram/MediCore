@@ -22,12 +22,12 @@ const prescriptionSchema = z.object({
 });
 const finishSchema = z.object({ notes: z.string().trim().max(5000).optional() });
 
-function checkId(id, what) {
+export function checkId(id, what) {
   if (!UUID_REGEX.test(id)) throw new AppError(400, 'INVALID_ID', `${what} id must be a UUID`);
 }
 
 // Loads an encounter and its treating doctor. lock=true -> row is locked until the transaction ends.
-async function loadEncounter(db, id, lock = false) {
+export async function loadEncounter(db, id, lock = false) {
   const { rows } = await db.query(
     `SELECT e.id, e.status, e.patient_id, e.doctor_id, e.appointment_id, s.user_id AS doctor_user_id
        FROM encounters e JOIN staff s ON s.id = e.doctor_id
@@ -37,7 +37,7 @@ async function loadEncounter(db, id, lock = false) {
 }
 
 // Checked BEFORE any transaction, so the denied-audit row is never rolled back
-async function requireTreatingDoctor(db, req, enc) {
+export async function requireTreatingDoctor(db, req, enc) {
   if (req.user.role === 'doctor' && enc.doctor_user_id === req.user.id) return;
   await writeAudit(db, req, {
     action: 'ACCESS_DENIED', entityType: 'encounter', entityId: enc.id, patientId: enc.patient_id,
@@ -46,7 +46,7 @@ async function requireTreatingDoctor(db, req, enc) {
   throw new AppError(403, 'FORBIDDEN', 'Only the treating doctor can do this');
 }
 
-function requireOpen(enc) {
+export function requireOpen(enc) {
   if (enc.status !== 'in_progress') throw new AppError(409, 'ENCOUNTER_CLOSED', `Encounter is ${enc.status}`);
 }
 

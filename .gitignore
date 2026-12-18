@@ -20,4 +20,4 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
-*.log
+*.logstep*.ps1

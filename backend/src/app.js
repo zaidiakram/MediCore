@@ -12,6 +12,8 @@ import { createPatientsRouter } from './modules/patients/patients.routes.js';
 import { createStaffRouter } from './modules/staff/staff.routes.js';
 import { createAppointmentsRouter } from './modules/appointments/appointments.routes.js';
 import { createCareRouter } from './modules/care/care.routes.js';
+import { createBillingRouter } from './modules/billing/billing.routes.js';
+import { createWaitlistRouter } from './modules/waitlist/waitlist.routes.js';
 import { createLabsRouter } from './modules/labs/labs.routes.js';
 import { createConsentRouter } from './modules/consent/consent.routes.js';
 
@@ -47,6 +49,8 @@ export function createApp({ db }) {
   app.use('/api/v1', createStaffRouter());
   app.use('/api/v1', createLabsRouter());     // lab orders and results
   app.use('/api/v1', createConsentRouter());  // patient consents
+  app.use('/api/v1', createBillingRouter());  // invoices and sandbox payments
+  app.use('/api/v1', createWaitlistRouter()); // waiting list
   app.use('/api/v1', createCareRouter());     // check-in, encounters, diagnoses, prescriptions   // /departments, /doctors, /doctors/:id/availability
 
   app.use(notFound);

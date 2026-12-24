@@ -5,18 +5,18 @@ import type { Role } from '@/lib/types';
 
 vi.mock('@/components/dashboards/PatientDashboard', () => ({ PatientDashboard: () => <div>patient-view</div> }));
 vi.mock('@/components/dashboards/ReceptionDashboard', () => ({ ReceptionDashboard: () => <div>reception-view</div> }));
+vi.mock('@/components/dashboards/ClinicianDashboard', () => ({ ClinicianDashboard: ({ role }: { role: string }) => <div>clinician-view-{role}</div> }));
 
 describe('RoleDashboard', () => {
-  it('patient sees only the patient screen', () => {
-    render(<RoleDashboard role="patient" />);
-    expect(screen.getByText('patient-view')).toBeInTheDocument();
-    expect(screen.queryByText('reception-view')).not.toBeInTheDocument();
-  });
-
-  it('receptionist sees only the front desk screen', () => {
-    render(<RoleDashboard role="receptionist" />);
-    expect(screen.getByText('reception-view')).toBeInTheDocument();
-    expect(screen.queryByText('patient-view')).not.toBeInTheDocument();
+  it.each([
+    ['patient', 'patient-view'],
+    ['receptionist', 'reception-view'],
+    ['doctor', 'clinician-view-doctor'],
+    ['nurse', 'clinician-view-nurse'],
+  ])('role %s sees only its own screen', (role, text) => {
+    render(<RoleDashboard role={role as Role} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.queryAllByText(/-view/)).toHaveLength(1);
   });
 
   it('unknown role sees nothing sensitive (boundary case)', () => {
